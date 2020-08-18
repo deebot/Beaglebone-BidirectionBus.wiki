@@ -25,7 +25,7 @@ The code from this repository can be used partially or completely as it is, the 
 2. Just  want to interface the 74HC299 or 74HC595  to the PRUs in C and then want to use the usual char driver.
 3. Use the project as it is.
 
-## How to Use
+## Sysfs and Libgpiod
 
 
 
