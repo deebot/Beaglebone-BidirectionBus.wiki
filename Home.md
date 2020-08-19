@@ -57,6 +57,6 @@ The library is in C but there are bindings for other languages like C++ and Pyth
 **gpioget:** It is used to read value of a line. Ex gpioget <Controller No><space><line no>
 
 
+## Understanding the Shift Registers
 
-
-
+The
