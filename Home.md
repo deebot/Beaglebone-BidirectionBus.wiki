@@ -59,4 +59,22 @@ The library is in C but there are bindings for other languages like C++ and Pyth
 
 ## Understanding the Shift Registers
 
-The
+Shift Registers are sequential logic circuits, capable of storage and transfer of data. They are made up of Flip Flops which are connected in such a way that the output of one flip flop could serve as the input of the other flip-flop, depending on the type of shift registers being created. In the project here two different ICs are used to demonstrate bidirectional communication and provide additional i/o. First IC is 74HC595 which is can work in SIPO (Serial Input and Parallel Output Mode) and the second IC is 74HC299 which can work in SIPO, PISO (Parallel Input Serial Output) , Shift left and shift Right modes.
+
+The image below shows block diagram of a shift register in SIPO mode. As you can see to shift in n bits of data n flipflops are required and n number of clock pulses are required. Once the serial data is loaded the parallel output can be obtained without any further clock.  Further the time required to input the data will be  n x time period of clock.
+
+![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/SIPO.png)
+
+Further in the PISO mode the data is loaded in the shift register in 1 clock pulse and the data is read out serially using n-1 pulses. The value of shift/load as shown in the figure decides if shifting will happen or loading of new parallel data will take place.
+
+![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/PISO.jpg)
+
+## Quick Overview of using Real IC.
+
+In this section i will go through the process of using the actual 74HC595 and 74HC299 IC. I started with 74HC595 because it is very widely available and i didnot had access to  74HC299 due to the corona pendemic.However it can be a blessing in disguise as now my repo has code for 74hc595 which is way more popular among hobbiests so somebody can use it out of the box. However for bidirectional communication you would need 74HC299. Now i will go through the overview and you can look for the finer details in the respective data sheets.
+
+![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/74hc595Diagram.png)
+
+As shown in the image above
+
+![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/299.png)
