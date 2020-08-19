@@ -74,7 +74,13 @@ Further in the PISO mode the data is loaded in the shift register in 1 clock pul
 In this section i will go through the process of using the actual 74HC595 and 74HC299 IC. I started with 74HC595 because it is very widely available and i didnot had access to  74HC299 due to the corona pendemic.However it can be a blessing in disguise as now my repo has code for 74hc595 which is way more popular among hobbiests so somebody can use it out of the box. However for bidirectional communication you would need 74HC299. Now i will go through the overview and you can look for the finer details in the respective data sheets.
 
 ![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/74hc595Diagram.png)
+ OE1 nad OE2 need to be pulled LOW and 
+As shown in the image above there are two main blocks inside the 74hc595 one is the shift register which shifts the data on every low to high clock transition  and the other one is Latch block which receives the parallel input . A low−to−high transition on the latch clock pin input latches the shift register data. Now if the OE pin is LOW it allows the data from the latch to be presented on the output. When this pin is HIGH the output pins are in high impedance state and can be driven by some external circuit.
 
-As shown in the image above
-
+However in case of 74HC299 we have an extra step, first we need to configure the IC to be used as SIPO or a PISO. To configure in SIPO mode both OE1 and OE2 are pulled LOW and SO is set HIGH and S1 as LOW.Once configured value is loaded as in case of other IC and you are good to go.
+To configure in PISO mode OE1 , OE2 are kept LOW S0 and S1 all are set HIGH. Then a left shift or right shift configuration is made . Q0 gives data with least significant first and Q7 gives  serial data with most significant first.other details are evident in the datasheet.
 ![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/299.png)
+
+## Understanding the R30 and R31 registers of PRU
+
+Before you could understand the code that i wrote, another very important bit of information need to be understood. There are 2 32 bit resistors in the PRU namely R30 and R31. The R30 register controls the PRU pins output and R31 controls the input. In simple words it means if you have a pin which is set as output. You need to figure out which is the bit number that it corresponds to in the R30 register and then use bit wise operation to set it low or High. Similarly if you have set a pin as input, in order to read this pin you need to read the corresponding bit in R31. You can read about it in detail in my [Blogpost](https://deebot.github.io/PRURegisterMapping.html). 
