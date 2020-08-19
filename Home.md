@@ -48,4 +48,15 @@ As you would have noticed by now that this process of manually exporting the pin
 
 You can follow this[link](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/tree/include/gpiod.h) to understand the API better and write your own userspace code. There are also userspace codes in this repository which can be used to communicate with the PRU.
 
+The library is in C but there are bindings for other languages like C++ and Python. Also if one wants to use it through the terminal one can follow as shown below. 
+
+**gpioinfo:** It prints information about the GPIO lines of a specific gpiocontroller. Here in the example wr are printing for our controller 4.
+
+**gpioset:** It sets a gpio line as HIGH or LOW.  Ex   gpioset <controller No><space><line no,>=<1 or 0> 
+
+**gpioget:** It is used to read value of a line. Ex gpioget <Controller No><space><line no>
+
+
+
+
 
