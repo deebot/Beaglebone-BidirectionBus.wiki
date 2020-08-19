@@ -10,11 +10,12 @@ As the name suggests project which is done under under GSOC2020 is aimed at prov
 
 The technique/protocol used to implement the communication is called rpmsg,The RPMsg protocol was created as part of the Open Asymmetric Multi Processing (OpenAMP) framework project to provide a standard interface for communication between multiple cores in a heterogeneous multi-core system. There was already a character driver in the linux source for this implementation. But here a gpiochip driver is implemented which is a new implementation to deal with the rpmsg based communication. To understand this better, we need to understand the architecture at a little more deeper level. The TRM tells us that there are 4 general purpose i/o modules and each module provides 32 gpio pins. So the AM335X provides 32 X 4 gpio. This fact can also be coraborated by looking inside the /dev and running the gpiodetect command.
 
-IMAGE WILL COME HERE.
+![Image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/module.png)
 
-However not all of these gpios are accessable on the headers on the beagleboards. Now the intresting  part is that in the implementation of the GPIO driver the linux system thinks it has another gpio module which controls 9 gpio lines. However these lines are virutal and there is no actual hardware pins corresponding to these lines inside the linux subsysystem. 
+However not all of these gpios are accessable on the headers on the beagleboards. Now the intresting  part is that after we insmod our GPIO driver the linux system thinks it has another gpio module which controls 9 gpio lines. However these lines are virutal and there is no actual hardware pins corresponding to these lines inside the linux subsysystem. 
 
-IMAGE WILL COME HERE
+![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/module2.png)
+
 
 The data that is sent using the sysfs interface is packaged in a char array and then send over to the PRU where this data is pushed to the i/o of the shift register.Similarly a gpio line can also be used to read input. So this data can also be read using the sysfs interface. This is a more intuitive interface as compared to using a char driver when any project involves controlling multiple i/o on the PRU side. Also this comes with another advantage that now one can use the libgpiod library to send and receive i/o state as if  these are a part of gpio modules on the ARM. Another point worth mentioning is that in the implementation 9 virtual lines are created out of which 8 are used to send data and the state of 9th line tells the PRU if data need to be pushhed out to the shift register i/o  or there is need to read the inputs and accordingly the shift register pins  are first configured  as input or output.
 
@@ -25,8 +26,26 @@ The code from this repository can be used partially or completely as it is, the 
 2. Just  want to interface the 74HC299 or 74HC595  to the PRUs in C and then want to use the usual char driver.
 3. Use the project as it is.
 
-## Sysfs and Libgpiod
+## Sysfs and libgpiod
+
+sysfs is a pseudo file system provided by the Linux kernel that exports information about various kernel subsystems, hardware devices, and associated device drivers from the kernel's device model to user space through virtual files.[1] In addition to providing information about various devices and kernel subsystems, exported virtual files are also used for their configuration. Our field of interest was gpio class which can be acesses at /sys/class/gpio.
+
+The gpiochip exposed in the sys interface can be accessed as following:
+
+![Image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/gpiochip.png)
+
+ In the image above  we can see the gpiochip interface exported by our driver is 'gpiochip593'. When we cat the label and ngpio we see that the label is "channel 30" as we have set in the PRU firmware and the ngpio number is 9 as we have set in out gpiochip driver.Now to use the lines we need to export them and then use them as we use any other gpio line available on the beaglebone header using the sysfs.The figure below shows how we can export lines from the gpiochip503. Here as an example two lines namely gpio503 and gpio504 are exported. You would notice that there are two folders gpio503 and gpio504 which have interfaces to control these lines. This gpiochip503 have 9 lines which go from gpio503 to gpio513.
 
 
+![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/exportio.png)
+
+Further the screenshot below shows the process of setting the direction of the pin and then assigining a value to it.
+
+![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/export2.png)
+
+
+As you would have noticed by now that this process of manually exporting the pins is very cumbersome, but fortunately we have a better way of doing it. We can use the libgpiod library which has some APIs exposed that we can use to do this from out user-space C code.
+
+You can follow this[link](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/tree/include/gpiod.h) to understand the API better and write your own userspace code. There are also userspace codes in this repository which can be used to communicate with the PRU.
 
 
