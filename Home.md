@@ -14,7 +14,8 @@ As can be seen in the diagram on the left the userspace application accesses the
 
 
 ## Access the Code
-To access the code, dependencies and wiring diagrams. Visit the link below
+To access the code, dependencies, ReadMe file, description of folder contents and wiring diagrams. Visit the link below
+
 [Repository Link](https://github.com/deebot/Beaglebone-BidirectionBus)
 
 ## Digging Deeper
@@ -23,14 +24,15 @@ The technique/protocol used to implement the communication is called rpmsg,The R
 
 ![Image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/module.png)
 
-However not all of these gpios are accessible on the headers available on the beaglebone board. Another point worth mentioning is that in the implementation 9 virtual lines are created out of which 8 are used to send data and the state of 9th line tells the PRU if data need to be pushed out to the shift register i/o  or there is need to read the inputs and accordingly the shift register pins  are first configured  as input or output.able on the headers on the beagleboards. Now the interesting  part is that after we insmod our GPIO driver the linux system thinks it has another gpio module which controls 9 gpio lines. However these lines are virtual and there is no actual hardware pins corresponding to these lines inside the linux subsystem. 
+However not all of these gpios are accessible on the headers available on the beaglebone board. Now the interesting  part is that after we insmod our GPIO driver the linux system thinks it has another gpio module which consists of  9 gpio lines. However these lines are virtual and there is no actual hardware pins corresponding to these lines inside the linux subsystem. 
+
 
 ![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/module2.png)
 
 
-The data that is sent using the sysfs interface is packaged in a char array and then send over to the PRU where this data is pushed to the i/o of the shift register.Similarly a gpio line can also be used to read input. So this data can also be read using the sysfs interface. This is a more intuitive interface as compared to using a char driver when any project involves controlling multiple i/o on the PRU side. Also this comes with another advantage that now one can use the libgpiod library to send and receive i/o state as if  these are a part of gpio modules on the ARM. 
+The data that is sent using the chardev interface is packaged in a char array and then send over to the PRU where this data is pushed to the i/o of the shift register.Similarly a gpio line can also be used to read input. So this data can also be read using the sysfs interface. This is a more intuitive interface as compared to using a char driver when any project involves controlling multiple i/o on the PRU side. Also this comes with another advantage that now one can use the libgpiod library to send and receive i/o state as if  these are a part of gpio modules on the ARM. 
 
-## Usage Senarios
+## Usage Scenarios
 
 The code from this repository can be used partially or completely as it is, the probable usage senarios can be:
 1. Just use the linux kernel module  to pass on the messages using sysfs interface and libgpiod
@@ -39,14 +41,11 @@ The code from this repository can be used partially or completely as it is, the 
 
 ## Sysfs and libgpiod
 
-sysfs is a pseudo file system provided by the Linux kernel that exports information about various kernel subsystems, hardware devices, and associated device drivers from the kernel's device model to user space through virtual files.[1] In addition to providing information about various devices and kernel subsystems, exported virtual files are also used for their configuration. Our field of interest was gpio class which can be acesses at /sys/class/gpio.
-
-The gpiochip exposed in the sys interface can be accessed as following:
+sysfs is a pseudo file system provided by the Linux kernel that exports information about various kernel subsystems, hardware devices, and associated device drivers from the kernel's device model to user space through virtual files.[1] In addition to providing information about various devices and kernel subsystems, exported virtual files are also used for their configuration. Our field of interest was gpio class which can be acesses at /sys/class/gpio.User-mode GPIO  has historically been performed via the legacy “integer-based”sysfs pseudo file system.  For example our  gpiochip driver has a interface  in the sysfs and  can be accessed as following:
 
 ![Image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/gpiochip.png)
 
  In the image above  we can see the gpiochip interface exported by our driver is 'gpiochip593'. When we cat the label and ngpio we see that the label is "channel 30" as we have set in the PRU firmware and the ngpio number is 9 as we have set in out gpiochip driver.Now to use the lines we need to export them and then use them as we use any other gpio line available on the beaglebone header using the sysfs.The figure below shows how we can export lines from the gpiochip503. Here as an example two lines namely gpio503 and gpio504 are exported. You would notice that there are two folders gpio503 and gpio504 which have interfaces to control these lines. This gpiochip503 have 9 lines which go from gpio503 to gpio513.
-
 
 ![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/exportio.png)
 
@@ -54,11 +53,9 @@ Further the screenshot below shows the process of setting the direction of the p
 
 ![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/export2.png)
 
+It is also worth mentioning that the userspace examples in the repo  uses the new recomended way of using GPIO  via the “descriptor-based” character device ABI (Application Binary Interface). The interface is exposed at /dev/gpiochipN as shown in the previous section. But for the sake of complete understanding this document has also explained the sysfs interface.
 
-As you would have noticed by now that this process of manually exporting the pins is very cumbersome, but fortunately we have a better way of doing it. We can use the libgpiod library which has some APIs exposed that we can use to do this from out user-space C code.
-
-You can follow this[link](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/tree/include/gpiod.h) to understand the API better and write your own userspace code. There are also userspace codes in this repository which can be used to communicate with the PRU.
-
+To use the chardev gpio interface there is a library called libgpiod which provide us with APIs using which we can easily access the gpio lines. There are userspace examples that you can find in the repository but you can follow this[link](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/tree/include/gpiod.h) to understand the API better and write your own userspace code.
 The library is in C but there are bindings for other languages like C++ and Python. Also if one wants to use it through the terminal one can follow as shown below. 
 
 **gpioinfo:** It prints information about the GPIO lines of a specific gpiocontroller. Here in the example wr are printing for our controller 4.
@@ -82,10 +79,10 @@ Further in the PISO mode the data is loaded in the shift register in 1 clock pul
 
 ## Quick Overview of using Real IC.
 
-In this section i will go through the process of using the actual 74HC595 and 74HC299 IC. I started with 74HC595 because it is very widely available and i didnot had access to  74HC299 due to the corona pendemic.However it can be a blessing in disguise as now my repo has code for 74hc595 which is way more popular among hobbiests so somebody can use it out of the box. However for bidirectional communication you would need 74HC299. Now i will go through the overview and you can look for the finer details in the respective data sheets.
+In this section i will go through the process of using the actual 74HC595 and 74HC299 IC. I started with 74HC595 because it is very widely available and i didn't had access to  74HC299 due to the corona pandemic.However it can be a blessing in disguise as now my repo has code for 74hc595 which is way more popular among hobbyists so somebody can use it out of the box. However for bidirectional communication you would need 74HC299. Now i will go through the overview and you can look for the finer details in the respective data sheets.
 
 ![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/74hc595Diagram.png)
- OE1 nad OE2 need to be pulled LOW and 
+ OE1 and OE2 need to be pulled LOW and 
 As shown in the image above there are two main blocks inside the 74hc595 one is the shift register which shifts the data on every low to high clock transition  and the other one is Latch block which receives the parallel input . A low−to−high transition on the latch clock pin input latches the shift register data. Now if the OE pin is LOW it allows the data from the latch to be presented on the output. When this pin is HIGH the output pins are in high impedance state and can be driven by some external circuit.
 
 However in case of 74HC299 we have an extra step, first we need to configure the IC to be used as SIPO or a PISO. To configure in SIPO mode both OE1 and OE2 are pulled LOW and SO is set HIGH and S1 as LOW.Once configured value is loaded as in case of other IC and you are good to go.
