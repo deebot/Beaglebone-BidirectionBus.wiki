@@ -71,11 +71,13 @@ Shift Registers are sequential logic circuits, capable of storage and transfer o
 
 The image below shows block diagram of a shift register in SIPO mode. As you can see to shift in n bits of data n flipflops are required and n number of clock pulses are required. Once the serial data is loaded the parallel output can be obtained without any further clock.  Further the time required to input the data will be  n x time period of clock.
 
-![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/SIPO.png)
+
+<img src="https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/SIPO2.jpeg" alt="alt text" width="600" height="300">
 
 Further in the PISO mode the data is loaded in the shift register in 1 clock pulse and the data is read out serially using n-1 pulses. The value of shift/load as shown in the figure decides if shifting will happen or loading of new parallel data will take place.
 
-![image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/PISO.jpg)
+
+<img src="https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/PISO2.jpg" alt="alt text" width="750" height="400">
 
 ## Quick Overview of using Real IC.
 
