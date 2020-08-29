@@ -10,12 +10,13 @@ As the name suggests project which is done under under GSOC2020 is aimed at prov
 The blow diagram below shows the overview of the process involved in sharing data between the PRU and ARM
 ![Image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/Mergedblock.jpg)
 
-As can be seen in the diagram on the left the userspace application accesses the GPIOchip to send the data. The GPIOchip created by the driver has 9 lines. In the ARM to PRU communication senario, the userspace application grabs the lines and set them as output. As mentioned earlier there are lines 0 to 8. The value on line no 0 sets the mode of the shift register. The rest of the 8 lines are used to  create 8 bit of data. Once all the 9 lines are set with the value the driver creates a RPMSG payload and sends the payload over to the PRU side. The PRU firmware 
+As can be seen in the diagram on the left the userspace application accesses the GPIOchip to send the data. The GPIOchip created by the driver has 9 lines. In the ARM to PRU communication scenario, the userspace application grabs the lines and set them as output. As mentioned earlier there are lines 0 to 8. The value on line no 0 determines the mode of the shift register. The rest of the 8 lines are used to  create 8 bit of data. Once all the 9 lines are assigned a value  driver creates a RPMSG payload/message and sends it over to the PRU side.  The PRU firmware  continuously looking for mailbox interrupt, when a new message is received interrupt is triggered. Then PRU reads the buffer which has the data. The data sent on line 0 is analyzed and accordingly the PRU configures the shift register in SIPO and PISO mode. If in the SIPO mode the rest of the 8 bits are grabed one by one from the payload/message and shifted in the shift register.This process is discussed in detail in the later sections. If  the data sent on line 0 is 1 then the rest of the 8 bits are discarded and the PRU configures the shift register in PISO mode and after that reads in the 8 inputs, creates a rpmsg payload and sends it back to the ARM side from where the userspace code can read the value by setting these lines as input and then reading the state.
 
 
 ## Access the Code
 To access the code, dependencies and wiring diagrams. Visit the link below
 
+Repository Link
 
 ## Digging Deeper
 
