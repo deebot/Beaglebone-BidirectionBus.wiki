@@ -103,8 +103,6 @@ Also as i mentioned earlier when using rpmsg a interrupt is set high every time 
 -The driver can be further extended to automatically load the firmware
 - A cape can be designed based on this design to teach about rpmsg and pin control. There is limited information about gpiochip driver in linux driver books
 
-## To Conclude
-
 ## Blog Posts
 On this journey as i was figuring out solutions to the hurdles, i had to look around various places to learn concepts that would help me accomplish the objectives of this project. To make it easier for others to understand this project and related concepts i have written some blog-posts which could help others grasp the concepts quickly.Below are the links
 - [Overview of GPIO subsystem on Beaglebon](https://deebot.github.io/BeagleboneGPIO.html)
@@ -122,6 +120,9 @@ On this journey as i was figuring out solutions to the hurdles, i had to look ar
 - [74hc595 Interfacing with PocketBeagle](https://www.youtube.com/watch?v=R-aSw67c1D4)
 - [Sending data using GPIOchip driver](https://www.youtube.com/watch?v=gZFyMHmyDzk)
 - [Reading inputs from 74HC299 on pocketBeagle](https://www.youtube.com/watch?v=Nn79KsYPg94)
+
+## To Conclude
+ It has been a great learning experience. I have been playing around with boards like raspberrypi but before GSOC i had never had the chance to get my hands on Beagleboard. However I had broad awareness of this platform and was drawn by the fact that it is open source even at the hardware level and the PRUs has also fascinated me, that's why i chose to work with this particular project. Further, prior to GSOC my understanding of kernel modules was limited to simple hello world kernel modules and just an overview of what could be the advantages or disadvantages of writing a kernel module vs a user space implementation. But after this internship i am in a way better state to understand and write some custom kernel modules. Further as now i am quite familiar with the beaglebone hardware and infact have 2 different variants of beaglebone with me i am looking forward to improving this project and contributing to the community with other projects. I would also like to mention that i had great support from my mentors during the project , at times i was overwhelmed by the new information that i had to churn and make sense of but the support form my mentors helped me get through the hurdles. Thanks for the opportunity.
 
 ## References
  Following links and Books were very helpful in understanding the required concepts
