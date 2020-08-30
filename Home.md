@@ -17,6 +17,17 @@ As can be seen in the diagram on the left the userspace application accesses the
 To access the code, dependencies, ReadMe file, description of folder contents and wiring diagrams. Visit the link below
 
 [Repository Link](https://github.com/deebot/Beaglebone-BidirectionBus)
+
+### Usage Guide
+The folder contains Readme files which explains how to setup everything  to use the project. Basically there are following steps.
+- Connect the Hardware as shown in the diagram
+- Run the script to configure correct mode on the pins used
+- Run the code to test the hardware. Only need to be done first time when setting the hardware and to be sure that all the connections are connected correctly
+- Insert the driver.
+- Load the correct firmware.
+- Run the userspace code to read or write.
+
+Check out the folder Description section in the Repository link above for detailed README files.
 ### Pull Requests:
 [Added new  example with Button input](https://github.com/dinuxbg/pru-gcc-examples/pull/6)
 
