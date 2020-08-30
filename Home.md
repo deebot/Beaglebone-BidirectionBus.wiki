@@ -1,4 +1,18 @@
 # Parallel Bidirectional Communication between ARM and PRU using GPIO interface
+## Table of contents
+* [Introduction](#Introduction)
+* [Block Diagram](#Block-Diagram)
+* [Code and Usage](#Code-and-Usage )
+* [Digging Deeper](#Digging-Deeper)
+* [Sysfs and Libgpiod](#Sysfs-and-libgpiod)
+* [Understanding the Shift Registers](#Understanding-the-Shift-Registers)
+* [Quick Overview of using shiftregister IC](#Quick-Overview-of-using-shiftregister-IC)
+* [Understanding the R30 and R31 registers of PRU](#Understanding-the-R30-and-R31-registers-of-PRU)
+* [Future Improvements](#Future-Improvements)
+* [Blog Posts](#Blog-Posts)
+* [Video Links](#Video-Links)
+* [To Conclude](#To-Conclude)
+* [References](#References)
 
 ## Introduction
 
@@ -13,7 +27,7 @@ The blow diagram below shows the overview of the process involved in sharing dat
 As can be seen in the diagram on the left the userspace application accesses the GPIOchip to send the data. The GPIOchip created by the driver has 9 lines. In the ARM to PRU communication scenario, the userspace application grabs the lines and set them as output. As mentioned earlier there are lines 0 to 8. The value on line no 0 determines the mode of the shift register. The rest of the 8 lines are used to  create 8 bit of data. Once all the 9 lines are assigned a value  driver creates a RPMSG payload/message and sends it over to the PRU side.  The PRU firmware  continuously looking for mailbox interrupt, when a new message is received interrupt is triggered. Then PRU reads the buffer which has the data. The data sent on line 0 is analyzed and accordingly the PRU configures the shift register in SIPO and PISO mode. If in the SIPO mode the rest of the 8 bits are grabed one by one from the payload/message and shifted in the shift register.This process is discussed in detail in the later sections. If  the data sent on line 0 is 1 then the rest of the 8 bits are discarded and the PRU configures the shift register in PISO mode and after that reads in the 8 inputs, creates a rpmsg payload and sends it back to the ARM side from where the userspace code can read the value by setting these lines as input and then reading the state.
 
 
-## Access the Code
+## Code and Usage 
 To access the code, dependencies, ReadMe file, description of folder contents and wiring diagrams. Visit the link below
 
 [Repository Link](https://github.com/deebot/Beaglebone-BidirectionBus)
@@ -91,7 +105,7 @@ Further in the PISO mode the data is loaded in the shift register in 1 clock pul
 
 <img src="https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/PISO2.jpg" alt="alt text" width="750" height="400">
 
-## Quick Overview of using Real IC.
+## Quick Overview of using shiftregister IC
 
 In this section i will go through the process of using the actual 74HC595 and 74HC299 IC. I started with 74HC595 because it is very widely available and i didn't had access to  74HC299 due to the corona pandemic.However it can be a blessing in disguise as now my repo has code for 74hc595 which is way more popular among hobbyists so somebody can use it out of the box. However for bidirectional communication you would need 74HC299. Now i will go through the overview and you can look for the finer details in the respective data sheets.
 
@@ -109,7 +123,7 @@ To configure in PISO mode OE1 , OE2 are kept LOW S0 and S1 all are set HIGH. The
 Before you could understand the code that i wrote, another very important bit of information need to be understood. There are 2 32 bit resistors in the PRU namely R30 and R31. The R30 register controls the PRU pins output and R31 controls the input. In simple words it means if you have a pin which is set as output. You need to figure out which is the bit number that it corresponds to in the R30 register and then use bit wise operation to set it low or High. Similarly if you have set a pin as input, in order to read this pin you need to read the corresponding bit in R31. You can read about it in detail in my [Blogpost](https://deebot.github.io/PRURegisterMapping.html). 
 Also as i mentioned earlier when using rpmsg a interrupt is set high every time a new message  arrives, one must keep in mind that when working with PRU0 interrupt  on pin no 30  should be monitored and when the code is running on PRU1 interrupt on pin 31 is triggered. This is one important point to consider while porting a code that involves rpmsg from one PRU core to another. More about it can be read in my Blogpost
 
-##  Limitations of Scope for further Improvements
+##  Future Improvements
 - At one point of time the Shift register pins can only act as input or output. There is no way to setup some of them as input and others as output. So this is half duplex communication. 
 - The PRU is operating at 200MHz and can switch at a much higher rate then the 74HC299 (or 74HC595) can register.It has a propagation delay of around 60 to 65nS and typical frequency of 15MHz at operating voltage of 2v and ambient temperature of 25 degree. Hence it is a bottleneck to the overall performance of this setup. However the same communication can be done faster if we can implement  the shift register on a FPGA like lattice ICE40 which also has a opensource tool chain.
 -The driver can be further extended to automatically load the firmware
