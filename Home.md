@@ -17,6 +17,12 @@ As can be seen in the diagram on the left the userspace application accesses the
 To access the code, dependencies, ReadMe file, description of folder contents and wiring diagrams. Visit the link below
 
 [Repository Link](https://github.com/deebot/Beaglebone-BidirectionBus)
+### Pull Requests:
+[Added new  example with Button input](https://github.com/dinuxbg/pru-gcc-examples/pull/6)
+
+[Modified Make file to ease PRU firmware loading](https://github.com/dinuxbg/pru-gcc-examples/pull/130)
+
+[Gpiochip driver for RPmsg](https://github.com/beagleboard/linux/pull/247)
 
 ## Digging Deeper
 
@@ -32,12 +38,7 @@ However not all of these gpios are accessible on the headers available on the be
 
 The data that is sent using the chardev interface is packaged in a char array and then send over to the PRU where this data is pushed to the i/o of the shift register.Similarly a gpio line can also be used to read input. So this data can also be read using the sysfs interface. This is a more intuitive interface as compared to using a char driver when any project involves controlling multiple i/o on the PRU side. Also this comes with another advantage that now one can use the libgpiod library to send and receive i/o state as if  these are a part of gpio modules on the ARM. 
 
-## Usage Scenarios
 
-The code from this repository can be used partially or completely as it is, the probable usage senarios can be:
-1. Just use the linux kernel module  to pass on the messages using sysfs interface and libgpiod
-2. Just  want to interface the 74HC299 or 74HC595  to the PRUs in C and then want to use the usual char driver.
-3. Use the project as it is.
 
 ## Sysfs and libgpiod
 
