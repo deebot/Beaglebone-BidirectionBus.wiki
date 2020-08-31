@@ -1,4 +1,13 @@
 # Parallel Bidirectional Communication between ARM and PRU using GPIO interface
+
+
+GSoC 2020 project under BeagleBoard.org
+
+    Student Name: Deepankar Maithani 
+    Mentors: Saketh,Jason kridner,Abhishek Kumar, Hunyue, Drew Fustini , RMA
+    Organisation: Beaglebone.org
+
+
 ## Table of contents
 * [Introduction](#Introduction)
 * [Block Diagram](#Block-Diagram)
@@ -18,13 +27,12 @@
 
 Beaglebone boards have two main subsystems namely ARM and PRU. The ARM allows us to run a linux OS and utilize the plethora of already existing code and libraries in out implementation, however running a linux also has its downsides.As it is a non premtive OS so it is not suitable for situations where we need to perform tasks in real time. This is where PRU comes in picture, using the two 200MHz PRU on a beaglebone one can offload the time critical tasks to the PRU and can fetch the final results on the ARM side. Thus creating a solution which has best of both the worlds.
 
-As the name suggests project which is done under under GSOC2020 is aimed at providing a solution where a bidirectional communication can be achieved between PRU and ARM and firmware is implmented to interface a Universal shift register 74hc299 which helps extend the no of i/o which do not have the OS induced overhead. This might be used in situations for example when interfaceing a LED matrix or when connecting alot of inputs like in case of Keypads and joystics. So all the processing can be done inside the PRU and the results can be sent to the ARM where there are alot of possibilities for processing this Data, may be creating a web based UI to disply states etc.
-
+As the name suggests the project is aimed at implementing bidirectional communication between PRU and ARM ,further firmware is implemented to interface a Universal shift register which helps extend the no of i/o which do not have the OS induced overhead. This might be used in situations for example when interfacing a LED matrix, where all the time critical bitbanging is done using PRU or when connecting a lot of inputs like in case of Keypads and joysticks. So all the time critical processing can be done inside the PRU. But the instructions from ARM and data fetched from connected peripherals  can travel back and forth according to the requirement of application.
 ## Block Diagram
-The blow diagram below shows the overview of the process involved in sharing data between the PRU and ARM
+The block diagram below shows the overview of the process involved in sharing data between the PRU and ARM
 ![Image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/Mergedblock.jpg)
 
-As can be seen in the diagram on the left the userspace application accesses the GPIOchip to send the data. The GPIOchip created by the driver has 9 lines. In the ARM to PRU communication scenario, the userspace application grabs the lines and set them as output. As mentioned earlier there are lines 0 to 8. The value on line no 0 determines the mode of the shift register. The rest of the 8 lines are used to  create 8 bit of data. Once all the 9 lines are assigned a value  driver creates a RPMSG payload/message and sends it over to the PRU side.  The PRU firmware  continuously looking for mailbox interrupt, when a new message is received interrupt is triggered. Then PRU reads the buffer which has the data. The data sent on line 0 is analyzed and accordingly the PRU configures the shift register in SIPO and PISO mode. If in the SIPO mode the rest of the 8 bits are grabed one by one from the payload/message and shifted in the shift register.This process is discussed in detail in the later sections. If  the data sent on line 0 is 1 then the rest of the 8 bits are discarded and the PRU configures the shift register in PISO mode and after that reads in the 8 inputs, creates a rpmsg payload and sends it back to the ARM side from where the userspace code can read the value by setting these lines as input and then reading the state.
+As can be seen in the diagram on the left the user-space application accesses the GPIOchip driver to send/receive data. The GPIOchip created by the driver has 9 lines. In the ARM to PRU communication scenario, the userspace application grabs the lines and set them as output. As mentioned earlier there are lines 0 to 8. The value on line no 0 determines the mode of the shift register. The rest of the 8 lines are used to  create 8 bit of data. Once all the 9 lines are assigned a value  driver creates a RPMSG payload/message and sends it over to the PRU side.  The PRU firmware  continuously keeps looking for mailbox interrupt, when a new message is received interrupt is triggered. Then PRU reads the buffer which has the data. The first data bit in payload is analyzed and accordingly the PRU configures the shift register in SIPO and PISO mode. If in the SIPO mode the rest of the 8 bits are grabed one by one from the payload/message and shifted in the shift register.This process is discussed in detail in the later sections. If first bit in the payload is 1 then the rest of the 8 bits are discarded and the PRU configures the shift register in PISO mode and after that reads in the 8 inputs, creates a rpmsg payload and sends it back to the ARM side from where the user-space code can read the value by setting  the gpio lines as input and then reading the state.
 
 
 ## Code and Usage 
