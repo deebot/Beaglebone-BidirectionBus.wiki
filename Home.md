@@ -152,6 +152,7 @@ On this journey as i was figuring out solutions to the hurdles, i had to look ar
 ## Video Links
  Some videos  about my project
 - [GSOC Introductory Video](https://www.youtube.com/watch?v=cKxx8r4FRqY)
+- [GSOC Final Video](https://youtu.be/u_EpSMoA6RA)
 - [74hc595 Interfacing with PocketBeagle](https://www.youtube.com/watch?v=R-aSw67c1D4)
 - [Sending data using GPIOchip driver](https://www.youtube.com/watch?v=gZFyMHmyDzk)
 - [Reading inputs from 74HC299 on pocketBeagle](https://www.youtube.com/watch?v=Nn79KsYPg94)
