@@ -25,9 +25,9 @@ GSoC 2020 project under BeagleBoard.org
 
 ## Introduction
 
-Beaglebone boards have two main subsystems namely ARM and PRU. The ARM allows us to run a linux OS and utilize the plethora of already existing code and libraries in out implementation, however running a linux also has its downsides.As it is a non premtive OS so it is not suitable for situations where we need to perform tasks in real time. This is where PRU comes in picture, using the two 200MHz PRU on a beaglebone one can offload the time critical tasks to the PRU and can fetch the final results on the ARM side. Thus creating a solution which has best of both the worlds.
+Beaglebone boards have two main subsystems namely ARM and PRU. The ARM allows us to run a linux OS and utilize the plethora of already existing code and libraries out of the box, however running a linux also has its downsides.As it is a non premtive OS so it is not suitable for situations where we need to perform tasks in real time. This is where PRU comes in picture, using the two 200MHz PRU on a beaglebone one can offload the time critical tasks to the PRU and can fetch the final results on the ARM side. Thus creating a solution which has best of both the worlds.
 
-As the name suggests the project is aimed at implementing bidirectional communication between PRU and ARM ,further firmware is implemented to interface a Universal shift register which helps extend the no of i/o which do not have the OS induced overhead. This might be used in situations for example when interfacing a LED matrix, where all the time critical bitbanging is done using PRU or when connecting a lot of inputs like in case of Keypads and joysticks. So all the time critical processing can be done inside the PRU. But the instructions from ARM and data fetched from connected peripherals  can travel back and forth according to the requirement of application.
+As the name suggests this project is aimed at implementing bidirectional communication between PRU and ARM ,further firmware is implemented to interface a Universal shift register which helps extend the no of i/o which do not have the OS induced overhead. This might be used in situations for example when interfacing a LED matrix, where all the time critical bitbanging is done using PRU or when connecting a lot of inputs like in case of Keypads and joysticks. So all the time critical processing can be done inside the PRU. But the instructions from ARM and data fetched from connected peripherals  can travel back and forth according to the requirement of application.
 ## Block Diagram
 The block diagram below shows the overview of the process involved in sharing data between the PRU and ARM
 ![Image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/Mergedblock.jpg)
@@ -44,10 +44,10 @@ To access the code, dependencies, ReadMe file, description of folder contents an
 The folder contains Readme files which explains how to setup everything  to use the project. Basically there are following steps.
 - Connect the Hardware as shown in the diagram
 - Run the script to configure correct mode on the pins used
-- Run the code to test the hardware. Only need to be done first time when setting the hardware and to be sure that all the connections are connected correctly
-- Insert the driver.
-- Load the correct firmware.
-- Run the userspace code to read or write.
+- Build and run the code to test the hardware. Only need to be done first time when setting the hardware and to be sure that all the connections are connected correctly
+- Build and insert the driver.
+- Build and load the correct PRU firmware.
+- Build and run the userspace code to read or write.
 
 Check out the folder Description section in the Repository link above for detailed README files.
 ### Pull Requests:
@@ -59,7 +59,7 @@ Check out the folder Description section in the Repository link above for detail
 
 ## Digging Deeper
 
-The technique/protocol used to implement the communication is called rpmsg,The RPMsg protocol was created as part of the Open Asymmetric Multi Processing (OpenAMP) framework project to provide a standard interface for communication between multiple cores in a heterogeneous multi-core system. There was already a character driver in the linux source for this implementation. But here a gpiochip driver is implemented which is a new implementation to deal with the rpmsg based communication. To understand this better, we need to understand the architecture at a little more deeper level. The TRM tells us that there are 4 general purpose i/o modules and each module provides 32 gpio pins. So the AM335X provides 32 X 4 gpio. This fact can also be corroborated by looking inside the /dev and running the gpiodetect command.
+The technique/protocol used to implement the communication is called rpmsg,The RPMsg protocol was created as part of the Open Asymmetric Multi Processing (OpenAMP) framework project to provide a standard interface for communication between multiple cores in a heterogeneous multi-core system. There was already a character driver in the linux source for this implementation. But here a gpiochip driver is implemented which provides a new interface to deal with the rpmsg based communication. To understand this better, we need to understand the architecture at a little more deeper level. The TRM tells us that there are 4 general purpose i/o modules and each module provides 32 gpio pins. So the AM335X provides 32 X 4 gpio. This fact can also be corroborated by looking inside the /dev and running the gpiodetect command.
 
 ![Image](https://github.com/deebot/Beaglebone-BidirectionBus/blob/dev/image/module.png)
 
