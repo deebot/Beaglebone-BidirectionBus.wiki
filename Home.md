@@ -131,11 +131,7 @@ To configure in PISO mode OE1 , OE2 are kept LOW S0 and S1 all are set HIGH. The
 Before you could understand the code that i wrote, another very important bit of information need to be understood. There are 2 32 bit resistors in the PRU namely R30 and R31. The R30 register controls the PRU pins output and R31 controls the input. In simple words it means if you have a pin which is set as output. You need to figure out which is the bit number that it corresponds to in the R30 register and then use bit wise operation to set it low or High. Similarly if you have set a pin as input, in order to read this pin you need to read the corresponding bit in R31. You can read about it in detail in my [Blogpost](https://deebot.github.io/PRURegisterMapping.html). 
 Also as i mentioned earlier when using rpmsg a interrupt is set high every time a new message  arrives, one must keep in mind that when working with PRU0 interrupt  on pin no 30  should be monitored and when the code is running on PRU1 interrupt on pin 31 is triggered. This is one important point to consider while porting a code that involves rpmsg from one PRU core to another. More about it can be read in my Blogpost
 
-##  Future Improvements
-- At one point of time the Shift register pins can only act as input or output. There is no way to setup some of them as input and others as output. So this is half duplex communication. 
-- The PRU is operating at 200MHz and can switch at a much higher rate then the 74HC299 (or 74HC595) can register.It has a propagation delay of around 60 to 65nS and typical frequency of 15MHz at operating voltage of 2v and ambient temperature of 25 degree. Hence it is a bottleneck to the overall performance of this setup. However the same communication can be done faster if we can implement  the shift register on a FPGA like lattice ICE40 which also has a opensource tool chain.
--The driver can be further extended to automatically load the firmware
-- A cape can be designed based on this design to teach about rpmsg and pin control. There is limited information about gpiochip driver in linux driver books
+
 
 ## Blog Posts
 On this journey as i was figuring out solutions to the hurdles, i had to look around various places to learn concepts that would help me accomplish the objectives of this project. To make it easier for others to understand this project and related concepts i have written some blog-posts which could help others grasp the concepts quickly.Below are the links
@@ -155,6 +151,12 @@ On this journey as i was figuring out solutions to the hurdles, i had to look ar
 - [Sending data using GPIOchip driver](https://www.youtube.com/watch?v=gZFyMHmyDzk)
 - [Reading inputs from 74HC299 on pocketBeagle](https://www.youtube.com/watch?v=Nn79KsYPg94)
 
+##  Limitations/Future Improvements
+- At one point of time the Shift register pins can only act as input or output. There is no way to setup some of them as input and others as output. So this is half duplex communication. 
+- The PRU is operating at 200MHz and can switch at a much higher rate then the 74HC299 (or 74HC595) can register.It has a typical operating frequency of 50MHz at VCC = 5V, CL = 15pF, TA = 25oC. Hence it is a bottleneck to the overall performance of this setup. However the same communication can be done faster if we can implement  the shift register on a FPGA like lattice ICE40 which also has a opensource tool chain.
+- The driver can be further extended to automatically load the firmware
+- Initially  the objective was to implement a bus for bidirectional communication, further development in this direction can use elements from this gpiochip based implementation.
+- A cape can be designed based on this design to teach about rpmsg and pin control. 
 ## To Conclude
  It has been a great learning experience. I have been playing around with boards like raspberrypi but before GSOC i had never had the chance to get my hands on Beagleboard. However I had broad awareness of this platform and was drawn by the fact that it is open source even at the hardware level and the PRUs has also fascinated me, that's why i chose to work with this particular project. Further, prior to GSOC my understanding of kernel modules was limited to simple hello world kernel modules and just an overview of what could be the advantages or disadvantages of writing a kernel module vs a user space implementation. But after this internship i am in a way better state to understand and write some custom kernel modules. Further as now i am quite familiar with the beaglebone hardware and infact have 2 different variants of beaglebone with me i am looking forward to improving this project and contributing to the community with other projects. I would also like to mention that i had great support from my mentors during the project , at times i was overwhelmed by the new information that i had to churn and make sense of but the support form my mentors helped me get through the hurdles. Thanks for the opportunity.
 
