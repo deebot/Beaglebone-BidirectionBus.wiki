@@ -58,7 +58,7 @@ Check out the folder Description section in the Repository link above for detail
 ### Pull Requests:
 [Added new  example with Button input](https://github.com/dinuxbg/pru-gcc-examples/pull/6)
 
-[Modified Make file to ease PRU firmware loading](https://github.com/dinuxbg/pru-gcc-examples/pull/130)
+[Modified Make file to ease PRU firmware loading](https://github.com/dinuxbg/pru-gcc-examples/pull/13)
 
 [Gpiochip driver for RPmsg](https://github.com/beagleboard/linux/pull/247)
 
